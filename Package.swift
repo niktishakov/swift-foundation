@@ -51,6 +51,8 @@ let featureSettings: [SwiftSetting] = [
     .swiftLanguageMode(.v5)
 ]
 
+let macroSingleModuleSetting: [SwiftSetting] = embeddedLayout ? [.define("FOUNDATION_SINGLE_MODULE")] : []
+
 var dependencies: [Package.Dependency] = []
 
 if let useLocalDepsEnv = Context.environment["SWIFTCI_USE_LOCAL_DEPS"], !useLocalDepsEnv.isEmpty {
@@ -140,6 +142,7 @@ var package = Package(
           exclude: [
             "Bytes/CMakeLists.txt",
             "Formatting/CMakeLists.txt",
+            "StringFormatting/CMakeLists.txt",
             "PropertyList/CMakeLists.txt",
             "Decimal/CMakeLists.txt",
             "String/CMakeLists.txt",
@@ -193,7 +196,7 @@ var package = Package(
         // FoundationInternationalization
         .target(
             name: "_FoundationInternationalizationData",
-            exclude: ["CMakeLists.txt", "DateFormatData.json", "ListFormatData.json"],
+            exclude: ["CMakeLists.txt", "DateFormatData.json", "ListFormatData.json", "LocaleNumberData.json"],
             swiftSettings: [
                 .enableExperimentalFeature("AccessLevelOnImport"),
                 .enableExperimentalFeature("Lifetimes"),
@@ -212,6 +215,7 @@ var package = Package(
                 "TimeZone/CMakeLists.txt",
                 "ICU/CMakeLists.txt",
                 "Formatting/CMakeLists.txt",
+                "StringFormatting/CMakeLists.txt",
                 "Locale/CMakeLists.txt",
                 "Calendar/CMakeLists.txt",
                 "CMakeLists.txt",
@@ -247,7 +251,7 @@ var package = Package(
             exclude: ["CMakeLists.txt"],
             swiftSettings: [
                 .enableExperimentalFeature("AccessLevelOnImport")
-            ] + availabilityMacros + featureSettings
+            ] + availabilityMacros + featureSettings + macroSingleModuleSetting
         ),
         
         .testTarget(
@@ -256,7 +260,7 @@ var package = Package(
                 "FoundationMacros",
                 "FoundationEssentials"
             ],
-            swiftSettings: availabilityMacros + featureSettings + testOnlySwiftSettings
+            swiftSettings: availabilityMacros + featureSettings + macroSingleModuleSetting + testOnlySwiftSettings
         )
     ]
 )
